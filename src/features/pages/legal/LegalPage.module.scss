@@ -46,21 +46,9 @@
     }
 }
 
-.meta {
-    display: grid;
-    gap: 8px;
+.revision {
     margin-top: 8px;
-}
-
-.metaItem {
     color: rgba(14, 11, 11, 0.56);
-}
-
-.metaLine {
-    display: inline-flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    align-items: baseline;
 }
 
 .content {

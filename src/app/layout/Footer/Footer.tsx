@@ -4,7 +4,7 @@ import { CONTACT_LINKS } from "@entities/contacts";
 import { LEGAL_DOCUMENTS } from "@entities/legal";
 import { getMenuItemHref, MENU_ITEMS } from "@entities/navigation";
 import { SOCIAL_LINKS } from "@entities/social";
-import { OpenLeadButton } from "@features/leads";
+import { OpenLeadCta } from "@features/leads";
 
 import { Container, Logo, SocialLinks, Typography } from "@shared/ui";
 
@@ -19,19 +19,14 @@ export const Footer = () => {
     const currentYear = new Date().getFullYear();
 
     return (
-        <footer className={styles.footer}>
+        <footer id="footer" className={styles.footer}>
             <div className={styles.shell}>
                 <Container className={styles.container}>
                     <div className={styles.cta}>
-                        <div className={styles.ctaContent}>
-                            <span className={styles.eyebrow}>Федерация воркаута Забайкальского края</span>
-                            <Typography variant="h2" tone="inverse" className={styles.title}>
-                                Вступай в движение. Тренируйся, выступай, становись сильнее.
-                            </Typography>
-                        </div>
-                        <OpenLeadButton tone="light" className={styles.ctaButton}>
-                            Записаться
-                        </OpenLeadButton>
+                        <Typography variant="h2" tone="inverse" className={styles.title}>
+                            Увидимся<br />на тренировке
+                        </Typography>
+                        <OpenLeadCta className={styles.ctaButton} />
                     </div>
 
                     <div className={styles.main}>

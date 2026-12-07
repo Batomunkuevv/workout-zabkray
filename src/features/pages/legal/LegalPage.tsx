@@ -1,5 +1,4 @@
 import {
-    LEGAL_OPERATOR,
     LEGAL_REVISION,
     getLegalRequisites,
     type LegalDocument,
@@ -32,24 +31,9 @@ export const LegalPage = ({ document }: LegalPageProps) => {
                         <Typography id="legal-title" variant="h1" className={styles.title}>
                             {document.title}
                         </Typography>
-                        <div className={styles.meta}>
-                            <Typography as="p" variant="body" className={styles.metaItem}>
-                                <span className={styles.metaLine}>
-                                    <span>для сайта</span>
-                                    <a
-                                        href={LEGAL_OPERATOR.siteUrl}
-                                        className={styles.inlineLink}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                    >
-                                        {LEGAL_OPERATOR.siteUrl}
-                                    </a>
-                                </span>
-                            </Typography>
-                            <Typography as="p" variant="body" className={styles.metaItem}>
-                                {LEGAL_REVISION}
-                            </Typography>
-                        </div>
+                        <Typography as="p" variant="body" className={styles.revision}>
+                            {LEGAL_REVISION}
+                        </Typography>
                     </div>
                 </header>
 

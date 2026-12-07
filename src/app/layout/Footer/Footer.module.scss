@@ -27,72 +27,64 @@
     border-radius: 28px 28px 0 0;
     background: linear-gradient(180deg, #181313 0%, var(--general-black) 68%);
     background-color: var(--general-black);
-
-    &::before {
-        content: "";
-        position: absolute;
-        top: 52px;
-        right: 64px;
-        width: 160px;
-        aspect-ratio: 1;
-        background: url("/images/home/hero/star-white.svg") 0 0 / 100% 100% no-repeat;
-        opacity: 0.24;
-        pointer-events: none;
-
-        @include max(md) {
-            width: 112px;
-            top: 32px;
-            right: 24px;
-        }
-
-        @include max(xs) {
-            display: none;
-        }
-    }
 }
 
 .container {
     position: relative;
-    z-index: 1;
-    padding-top: 72px;
-
-    @include max(xl) {
-        padding-top: 56px;
-    }
-
-    @include max(sm) {
-        padding-top: 40px;
-    }
 }
 
 .cta {
-    padding-bottom: 56px;
     display: grid;
-    grid-template-columns: minmax(0, 920px) auto;
-    align-items: end;
-    justify-content: space-between;
-    gap: 40px;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 24px;
+    padding-block: 48px;
     border-bottom: 1px solid var(--border-primary);
-    position: relative;
-    z-index: 1;
 
     @include max(lg) {
-        grid-template-columns: 1fr;
-        align-items: start;
-        gap: 32px;
+        padding-block: 40px;
+    }
+
+    @include max(md) {
+        grid-template-columns: minmax(0, 1fr) minmax(250px, 34%);
     }
 
     @include max(sm) {
-        padding-bottom: 40px;
-        gap: 24px;
+        grid-template-columns: minmax(0, 1fr);
+        padding-block: 32px;
+    }
+
+    .title {
+        font-size: clamp(22px, 4.4vw, 76px);
+        line-height: 1.04;
+        letter-spacing: -0.035em;
+    }
+
+    .ctaButton {
+        @include max(2xl) {
+            --cta-scale: 0.85;
+        }
+
+        @include max(xl) {
+            --cta-scale: 0.738;
+        }
+
+        @include max(md) {
+            --cta-width: 100%;
+            --cta-padding-x: 12px;
+            --cta-height: 96px;
+            --cta-scale: 0.61;
+            --cta-font-size: 15px;
+        }
+
+        @include max(sm) {
+            --cta-height: 80px;
+            --cta-padding-x: max(16px, calc((100% - 255px) / 2));
+            --cta-scale: 0.54;
+        }
     }
 }
 
-.ctaContent {
-    max-width: 920px;
-}
-
-.eyebrow,
 .columnTitle,
 .contactLabel,
 .copyright,
@@ -101,45 +93,6 @@
     font-size: 14px;
     line-height: 140%;
     letter-spacing: var(--letter-spacing-base);
-}
-
-.eyebrow {
-    margin-bottom: 16px;
-    display: inline-flex;
-    color: rgba(255, 255, 255, 0.68);
-    text-transform: uppercase;
-
-    @include max(sm) {
-        font-size: 12px;
-    }
-}
-
-.title {
-    max-width: 920px;
-
-    @include max(xl) {
-        font-size: 40px;
-    }
-
-    @include max(md) {
-        font-size: 32px;
-    }
-
-    @include max(xs) {
-        font-size: 26px;
-    }
-
-    @include max(2xs) {
-        font-size: 24px;
-    }
-}
-
-.ctaButton {
-    min-width: 180px;
-
-    @include max(xs) {
-        width: 100%;
-    }
 }
 
 .main {
