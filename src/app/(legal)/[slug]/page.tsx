@@ -33,6 +33,7 @@ export const generateMetadata = async ({ params }: LegalRouteProps): Promise<Met
     return {
         title: `${document.title} | ${SITE_NAME}`,
         description: document.description,
+        alternates: { canonical: document.href },
     };
 };
 

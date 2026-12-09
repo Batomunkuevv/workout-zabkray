@@ -5,6 +5,7 @@ import { getLocalBusinessJsonLd } from "@shared/lib/seo";
 import { JsonLd, SectionStack } from "@shared/ui";
 
 export const metadata: Metadata = {
+    alternates: { canonical: "/contacts" },
     title: "Контакты | Федерация воркаута Забайкальского края",
     description:
         "Контакты Федерации воркаута Забайкальского края: телефон, почта и зал в Чите. Как связаться и как добраться.",
