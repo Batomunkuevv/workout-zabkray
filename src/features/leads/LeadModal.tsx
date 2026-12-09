@@ -26,7 +26,7 @@ type FormErrors = {
 
 type FormStatus = "idle" | "submitting" | "error";
 
-const phonePattern = /^8 \([0-9]{3}\) [0-9]{3} [0-9]{2}-[0-9]{2}$/;
+const phonePattern = /^\+7 \([0-9]{3}\) [0-9]{3} [0-9]{2}-[0-9]{2}$/;
 
 export const LeadModal = ({ isOpen, onClose }: LeadModalProps) => {
     const formId = useId();
@@ -141,18 +141,18 @@ export const LeadModal = ({ isOpen, onClose }: LeadModalProps) => {
                         type="text"
                         autoComplete="tel"
                         inputMode="tel"
-                        placeholder="8 (914) 497 94-71"
+                        placeholder="+7 (914) 497 94-71"
                         error={errors.phone}
                         renderControl={({ value: _value, ...controlProps }) => (
                             <IMaskInput
                                 {...controlProps}
-                                mask="{8} (000) 000 00-00"
+                                mask="+{7} (000) 000 00-00"
                                 value={phone}
                                 onAccept={setPhone}
                                 prepare={(value, masked) => {
                                     const digits = value.replace(/\D/g, "");
-                                    return !masked.value && (digits === "7" || /^7\d{10}$/.test(digits))
-                                        ? "8" + digits.slice(1)
+                                    return !masked.value && (digits === "8" || /^8\d{10}$/.test(digits))
+                                        ? "7" + digits.slice(1)
                                         : value;
                                 }}
                             />
