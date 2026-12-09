@@ -89,7 +89,7 @@ export const Modal = ({
     const descriptionId = description ? (descriptionIdProp ?? generatedDescriptionId) : undefined;
     const { isMounted, isVisible } = useModalPresence(isOpen);
 
-    useLockBodyScroll(isOpen);
+    useLockBodyScroll(isMounted);
 
     useEffect(() => {
         if (!isOpen) {

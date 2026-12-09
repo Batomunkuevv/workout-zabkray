@@ -2,6 +2,8 @@
 
 // Ниже StreetCursor (9999+)
 .root {
+    --modal-duration: 300ms;
+    --modal-easing: cubic-bezier(0, 0, .2, 1);
     position: fixed;
     inset: 0;
     z-index: 1200;
@@ -17,11 +19,13 @@
         .backdrop {
             opacity: 1;
             visibility: visible;
+            transition-delay: 0s;
         }
 
         .panel {
             opacity: 1;
             visibility: visible;
+            transition-delay: 0s;
             transform: translateY(0);
         }
     }
@@ -38,8 +42,8 @@
     opacity: 0;
     visibility: hidden;
     transition:
-        opacity var(--transition-base),
-        visibility var(--transition-base);
+        opacity var(--modal-duration) var(--modal-easing),
+        visibility 0s linear var(--modal-duration);
 }
 
 .frame {
@@ -76,9 +80,9 @@
     visibility: hidden;
     transform: translateY(8px);
     transition:
-        opacity var(--transition-base),
-        visibility var(--transition-base),
-        transform var(--transition-base);
+        opacity var(--modal-duration) var(--modal-easing),
+        transform var(--modal-duration) var(--modal-easing),
+        visibility 0s linear var(--modal-duration);
 
     @include max(sm) {
         width: 100%;
