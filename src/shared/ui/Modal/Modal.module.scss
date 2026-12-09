@@ -5,13 +5,13 @@
     position: fixed;
     inset: 0;
     z-index: 1200;
-    overflow-x: hidden;
-    overflow-y: auto;
+    overflow: hidden;
     overscroll-behavior: contain;
     color: var(--general-black);
     pointer-events: none;
 
     &[data-open="true"] {
+        overflow-y: auto;
         pointer-events: auto;
 
         .backdrop {
@@ -50,12 +50,12 @@
     align-items: center;
     justify-content: flex-start;
     min-height: 100%;
-    padding: 24px;
+    padding: 40px 32px;
     pointer-events: none;
 
     @include max(sm) {
         align-items: stretch;
-        padding: 16px;
+        padding: 24px 12px;
     }
 }
 
