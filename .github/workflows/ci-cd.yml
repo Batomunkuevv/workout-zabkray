@@ -1,0 +1,68 @@
+name: CI/CD
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Typecheck and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: '20'
+          cache: npm
+      - run: npm ci
+      - run: npx --no-install next typegen && npx --no-install tsc --noEmit
+      - run: npm run build
+
+  deploy:
+    name: Deploy production
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency:
+      group: workout-federation-production
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Send release over SSH
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DEPLOY_SSH_KEY: ${{ secrets.WORKOUT_FEDERATION_DEPLOY_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ vars.WORKOUT_FEDERATION_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          latest=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
+          if [[ "$latest" != "$GITHUB_SHA" ]]; then
+            echo "A newer commit is already on main; skipping this deploy."
+            exit 0
+          fi
+
+          : "${DEPLOY_SSH_KEY:?Missing deploy key}" "${DEPLOY_KNOWN_HOSTS:?Missing server host key}"
+          ssh_config=$(mktemp -d)
+          trap 'rm -rf -- "$ssh_config"' EXIT
+          umask 077
+          printf '%s\n' "$DEPLOY_SSH_KEY" > "$ssh_config/key"
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > "$ssh_config/known_hosts"
+
+          git archive "$GITHUB_SHA" src public package.json package-lock.json next.config.ts tsconfig.json |
+            ssh -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes \
+              -o "UserKnownHostsFile=$ssh_config/known_hosts" -o ConnectTimeout=10 \
+              -i "$ssh_config/key" workout-federation@5.129.250.65 "deploy $GITHUB_SHA"

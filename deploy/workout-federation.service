@@ -1,0 +1,19 @@
+[Unit]
+Description=Workout Federation website
+After=network.target
+
+[Service]
+Type=simple
+User=workout-federation
+Group=workout-federation
+WorkingDirectory=/var/www/workout-federation-app/current
+EnvironmentFile=/var/www/workout-federation-app/shared/.env
+Environment=NODE_ENV=production
+Environment=NEXT_TELEMETRY_DISABLED=1
+ExecStart=/usr/bin/env HOSTNAME=127.0.0.1 PORT=3003 /usr/bin/node .next/standalone/server.js
+Restart=on-failure
+RestartSec=3s
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

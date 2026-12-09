@@ -1,0 +1,78 @@
+#!/bin/bash
+set -euo pipefail
+
+if [[ ! "${SSH_ORIGINAL_COMMAND:-}" =~ ^deploy\ ([0-9a-f]{40})$ ]]; then
+    echo "Expected: deploy <commit SHA>" >&2
+    exit 2
+fi
+revision=${BASH_REMATCH[1]}
+root=/var/www/workout-federation-app
+current=$root/current
+cd "$root"
+
+exec 9>"$root/.deploy.lock"
+flock -w 120 9
+
+previous=$(readlink "$current")
+release=$(mktemp -d "$root/releases/ci-${revision:0:12}.XXXXXX")
+relative_release=${release#"$root/"}
+next_link="$root/.current-next"
+switched=false
+healthy=false
+
+activate_release() {
+    ln -sfn -- "$1" "$next_link"
+    mv -Tf -- "$next_link" "$current"
+}
+
+cleanup() {
+    local result=$?
+    if [[ "$healthy" == false ]]; then
+        if [[ "$switched" == true ]]; then
+            echo "Restoring $previous" >&2
+            activate_release "$previous"
+            sudo -n /usr/bin/systemctl restart workout-federation.service
+        fi
+        rm -rf -- "$release"
+    fi
+    return "$result"
+}
+trap cleanup EXIT
+trap 'exit 1' HUP INT TERM
+
+tar --extract --no-same-owner --no-same-permissions --file=- --directory="$release"
+ln -s -- "$root/shared/.env" "$release/.env"
+(
+    cd "$release"
+    export NEXT_TELEMETRY_DISABLED=1
+    npm ci --include=dev --no-audit --no-fund
+    npm run build
+    cp -a public .next/standalone/public
+    cp -a .next/static .next/standalone/.next/static
+)
+
+switched=true
+activate_release "$relative_release"
+sudo -n /usr/bin/systemctl restart workout-federation.service
+for attempt in {1..20}; do
+    if curl --silent --fail --max-time 2 --output /dev/null http://127.0.0.1:3003/ &&
+        curl --silent --fail --max-time 2 --output /dev/null http://127.0.0.1:3003/favicon/site.webmanifest; then
+        healthy=true
+        break
+    fi
+    sleep 1
+done
+if [[ "$healthy" == false ]]; then
+    echo "New release did not pass the HTTP check." >&2
+    exit 1
+fi
+
+echo "Deployed $revision"
+
+# Keep the latest five CI releases and preserve the previous target for rollback.
+mapfile -t old_releases < <(find "$root/releases" -maxdepth 1 -type d -name 'ci-*' -printf '%T@ %p\n' | sort -nr | tail -n +6 | cut -d ' ' -f 2-)
+for old_release in "${old_releases[@]}"; do
+    if [[ "${old_release##*/}" =~ ^ci-[0-9a-f]{12}\.[[:alnum:]]{6}$ && "$old_release" != "$root/$previous" && "$old_release" != "$release" ]]; then
+        rm -rf -- "$old_release"
+    fi
+done
