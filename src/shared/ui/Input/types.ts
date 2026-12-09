@@ -5,6 +5,7 @@ export type FieldTone = "light" | "dark";
 export type InputProps = Omit<InputHTMLAttributes<HTMLInputElement>, "id"> & {
     id: string;
     label: string;
+    renderControl?: (props: InputHTMLAttributes<HTMLInputElement>) => ReactNode;
     hint?: string;
     error?: string;
     tone?: FieldTone;

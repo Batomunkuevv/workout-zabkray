@@ -2,6 +2,7 @@
 
 import { FormEvent, useEffect, useId, useState } from "react";
 import Link from "next/link";
+import { IMaskInput } from "react-imask";
 
 import { MAX_LEAD_COMMENT_LENGTH, MAX_LEAD_NAME_LENGTH } from "@entities/leads";
 import { LEGAL_HREFS } from "@entities/legal";
@@ -25,7 +26,7 @@ type FormErrors = {
 
 type FormStatus = "idle" | "submitting" | "error";
 
-const countDigits = (value: string) => value.replace(/\D/g, "").length;
+const phonePattern = /^8 \([0-9]{3}\) [0-9]{3} [0-9]{2}-[0-9]{2}$/;
 
 export const LeadModal = ({ isOpen, onClose }: LeadModalProps) => {
     const formId = useId();
@@ -62,11 +63,9 @@ export const LeadModal = ({ isOpen, onClose }: LeadModalProps) => {
             nextErrors.name = "Слишком длинное имя";
         }
 
-        const digits = countDigits(trimmedPhone);
-
         if (!trimmedPhone) {
             nextErrors.phone = "Укажите телефон";
-        } else if (digits < 10 || digits > 15) {
+        } else if (!phonePattern.test(trimmedPhone)) {
             nextErrors.phone = "Проверьте номер телефона";
         }
 
@@ -139,13 +138,25 @@ export const LeadModal = ({ isOpen, onClose }: LeadModalProps) => {
                         id={`${formId}-phone`}
                         label="Телефон"
                         name="phone"
-                        type="tel"
+                        type="text"
                         autoComplete="tel"
                         inputMode="tel"
                         placeholder="8 (914) 497 94-71"
-                        value={phone}
                         error={errors.phone}
-                        onChange={(event) => setPhone(event.target.value)}
+                        renderControl={({ value: _value, ...controlProps }) => (
+                            <IMaskInput
+                                {...controlProps}
+                                mask="{8} (000) 000 00-00"
+                                value={phone}
+                                onAccept={setPhone}
+                                prepare={(value, masked) => {
+                                    const digits = value.replace(/\D/g, "");
+                                    return !masked.value && (digits === "7" || /^7\d{10}$/.test(digits))
+                                        ? "8" + digits.slice(1)
+                                        : value;
+                                }}
+                            />
+                        )}
                     />
 
                     <Textarea

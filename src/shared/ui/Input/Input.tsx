@@ -16,11 +16,21 @@ export const Input = ({
     labelClassName,
     labelAside,
     disabled,
+    renderControl,
     ...inputProps
 }: InputProps) => {
     const hintId = hint ? `${id}-hint` : undefined;
     const errorId = error ? `${id}-error` : undefined;
     const describedBy = [errorId, hintId].filter(Boolean).join(" ") || undefined;
+
+    const controlProps = {
+        id,
+        className: styles.control,
+        disabled,
+        "aria-invalid": Boolean(error) || undefined,
+        "aria-describedby": describedBy,
+        ...inputProps,
+    };
 
     return (
         <div
@@ -34,14 +44,7 @@ export const Input = ({
                 {labelAside}
             </div>
 
-            <input
-                id={id}
-                className={styles.control}
-                disabled={disabled}
-                aria-invalid={Boolean(error) || undefined}
-                aria-describedby={describedBy}
-                {...inputProps}
-            />
+            {renderControl ? renderControl(controlProps) : <input {...controlProps} />}
 
             {error ? (
                 <Typography id={errorId} as="p" variant="caption" className={styles.error} role="alert">
