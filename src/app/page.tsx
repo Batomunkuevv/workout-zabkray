@@ -19,6 +19,7 @@ const Home = () => {
             <HomePage.GettingStarted />
             <HomePage.Schedule />
             <HomePage.Trainers />
+            <HomePage.Reviews />
             <HomePage.TrainingCta />
         </SectionStack>
     );
